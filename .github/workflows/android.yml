@@ -1,0 +1,53 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: nayankamal305-hub/seva-setu-india
+          ref: main
+          path: src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Bundle the UI into the app
+        run: sh assemble.sh seva.html https://sevasetu-india.onrender.com
+      - name: Install dependencies
+        run: npm install
+      - name: Sync web app into Android project
+        run: npx cap sync android
+      - name: Restore release signing key
+        run: |
+          echo "${{ secrets.KS_B64 }}" | base64 -d > "$RUNNER_TEMP/app.jks"
+          echo "KS_FILE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=${{ secrets.KS_PASS }}" >> "$GITHUB_ENV"
+      - name: Build release APK and AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Collect files
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk seva-setu-app.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab seva-setu-app.aab
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Android release build (latest main)
+          body: Release-signed with a stable key. APK for sideloading and app stores, AAB for stores that take bundles.
+          files: |
+            seva-setu-app.apk
+            seva-setu-app.aab

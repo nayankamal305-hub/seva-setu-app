@@ -1,0 +1,11 @@
+{
+  "appId": "in.sevasetu.india",
+  "appName": "Seva Setu India",
+  "webDir": "www",
+  "backgroundColor": "#0b2a6b",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "seva-setu-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Seva Setu India: government schemes, jobs and civic complaints (Android)",
+  "scripts": {},
+  "dependencies": {
+    "@capacitor/android": "^7.4.4",
+    "@capacitor/core": "^7.4.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.4"
+  }
+}
