@@ -16,3 +16,6 @@ for f in www/*.html www/static/*.js; do
          -e '/rel="manifest"/s#<link rel="manifest"[^>]*>##' "$f"
 done
 for f in www/*.html; do sed -i '0,/<head>/s##<head><script src="/shim.js"></script>#' "$f"; done
+
+cp native.js www/native.js
+for f in www/*.html; do sed -i 's#</body>#<script src="/native.js"></script></body>#' "$f"; done
